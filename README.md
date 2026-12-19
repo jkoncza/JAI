@@ -1,142 +1,124 @@
 <p align="center">
   <img src="assets/jai-logo.png" alt="JAI logo" width="220">
 </p>
-
 <h1 align="center">JAI</h1>
-
 <p align="center">
   <strong>Proprietary — All Rights Reserved · Not Open Source</strong><br>
   Public for viewing only. No permission to use, copy, modify, distribute,
   or sell without prior written permission. See <a href="LICENSE">LICENSE</a>.
 </p>
-
-JAI is a small transformer language model trained **from scratch** — no
-pretrained weights, no fine-tune of someone else's model. The architecture
-uses established techniques (RMSNorm, RoPE, SwiGLU, tied embeddings, KV
-cache), but the code, tokenizer/vocabulary, training-data preparation, and
-weights are this project's own.
-
-JAI is **not** ChatGPT, Llama, or a renamed download of any existing model,
-and it is nowhere near their size or ability. It is a ~31.5M-parameter
-model built to learn how language models actually work, end to end.
-
-## Architecture
-
-| Setting | Value |
-|---|---|
-| Model dimension | 512 |
-| Layers | 8 |
-| Attention heads / KV heads | 8 / 8 |
-| Context length | 512 tokens |
-| Vocabulary | 8,192 (byte-level BPE-style, `vocab.json`) |
-| Parameters | ~31.5 million |
-| Norm / position / MLP | RMSNorm / RoPE / SwiGLU |
-| Embeddings | Tied input/output |
-
-## Status (honest)
-
-- **Previous model — complete.** 3 epochs over a ~980k-record subset.
-  Final train loss 0.083, validation loss 0.081. Assistant-side tests:
-  15/26 on a strict raw-model test, ~23/25 in the chat wrapper. Known
-  weaknesses: some definitions, multi-turn follow-ups, confident wrong
-  answers.
-- **Current model — training.** A rebuilt, cleaned, rebalanced dataset
-  (2,809,399 records, ~631 MB, 24 JSONL files; math share cut from ~50%
-  to ~22%, filler prefixes stripped, definitions/multi-turn/instruction
-  data added). Epoch 1 finished (train loss 0.200, validation 0.158);
-  epoch 2 is in progress. Epoch-1 tests were roughly previous-model
-  level (14/26 strict, ~23/25 real-chat), so the current model is
-  **not** claimed as an improvement until epoch 2 is tested. The
-  author's own test on their PC is the verdict that counts.
-
-`chat.py` is more than the raw model: it adds an exact calculator/algebra
-solver, web search for current facts (Wikipedia / DuckDuckGo / wttr.in,
-no API keys), and a confidence fallback. Raw-model scores therefore look
-worse than chat scores — that is expected and reported separately.
-
-## What's in this repo — and what isn't
-
-Model weights (~360 MB per checkpoint) and the training dataset (~631 MB)
-are **not** in this repository: they exceed GitHub's normal file-size
-limits and would bloat every clone. They are kept outside the repo
-(locally / in cloud storage) and shared separately. To run JAI you need
-a `jai_model.pth` checkpoint placed next to `chat.py`; to train from
-scratch you need a `dataset/` folder of JSONL records next to the
-code. **The dataset is not included in this repository** — it is too
-large for GitHub. Obtain it separately, or build it with
-`build_dataset.py` from the original source dataset (see that file's
-`--source` / `--dest` options; output defaults to `dataset/`).
-`make_subset.py` can build a smaller subset if full training is too
-slow.
-
-## Folder map
-
-```
-config.py            All hyperparameters and paths (dataset folder, epochs…)
-model.py             The transformer itself
-tokenizer.py         Byte-level tokenizer using vocab.json
+JAI is experimental language-model technology developed from scratch,
+featuring a custom transformer architecture. It includes a byte-level
+BPE-style tokenizer, a streaming training pipeline, a chat interface with
+an exact calculator and web search, evaluation tools, and diagnostics for
+inspecting attention and layer-by-layer predictions.
+Architecture
+Setting
+Value
+Model dimension
+512
+Layers
+8
+Attention heads / KV heads
+8 / 8
+Context length
+512 tokens
+Vocabulary
+8,192 byte-level BPE-style tokens
+Parameters
+~31.5 million
+Normalization
+RMSNorm
+Positional encoding
+RoPE (rotary position embeddings)
+MLP
+SwiGLU
+Embeddings
+Tied input/output embeddings
+Inference
+KV cache for faster generation
+Training objective
+Next-token prediction on assistant-answer tokens
+The transformer uses multi-head self-attention with grouped KV heads,
+RMSNorm before each sub-layer, rotary position embeddings, SwiGLU
+feed-forward blocks, and tied input/output embeddings. The tokenizer
+learns its vocabulary from the training data, so the vocabulary matches
+the data the model is trained on.
+Configuration
+All main settings live in config.py and can be adjusted before training:
+Model size — MODEL_DIM, LAYERS, HEADS, and KV_HEADS control
+  the width, depth, and attention layout of the transformer.
+Context and vocabulary — CONTEXT_LENGTH sets how many tokens the
+  model can see at once, and VOCAB_SIZE sets the tokenizer vocabulary
+  size.
+Training — EPOCHS, BATCH_SIZE, GRAD_ACCUM_STEPS,
+  LEARNING_RATE, WARMUP_STEPS, WEIGHT_DECAY, and VAL_FRACTION
+  control how training runs.
+Checkpointing — SAVE_EVERY controls how often periodic checkpoints
+  are saved during training.
+Paths — DATASET_FOLDER, VOCAB_FILE, and MODEL_FILE set where
+  the training data, vocabulary, and model checkpoint live.
+Changing the architecture settings changes the model size and parameter
+count. A checkpoint must be used with the same architecture and vocabulary
+settings it was trained with.
+What's in this repo
+config.py            All hyperparameters and paths
+model.py             The custom transformer architecture
+tokenizer.py         Byte-level BPE-style tokenizer
 dataset.py           Streaming dataset loader, packed cache, length-bucketed batches
-train.py             Training loop (resume, periodic + best checkpoints)
-chat.py              Chat wrapper: calculator, search, confidence fallback
+train.py             Training loop with resume and checkpointing
+chat.py              Chat interface: calculator, search, confidence fallback
 gui.py               Simple tkinter window over chat.py
-evaluate.py          Strict raw-model test (no calculator/search helpers)
+evaluate.py          Raw-model evaluation
 finetune.py          Short targeted fine-tune from an existing checkpoint
 requirements.txt     torch, numpy, regex
 LICENSE              Proprietary — all rights reserved
+assets/
+  jai-logo.png       Project logo
 tools/
-  jai_brain_visualizer.py  Attention heatmaps / layer guesses from a checkpoint
-  jai_weak_spot_scan.py    Raw-model weak-spot scan across prompt categories
-```
-
-## Run it
-
-```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU-only machines
+  jai_brain_visualizer.py  Attention heatmaps and layer guesses
+  jai_weak_spot_scan.py    Weak-spot scan across prompt categories
+Chat features
+chat.py wraps the raw model with:
+An exact calculator and algebra solver for arithmetic questions
+Web search for current facts through Wikipedia, DuckDuckGo, and
+  wttr.in, with answers written from page content
+A confidence fallback for factual questions the model is unsure about
+Conversation formatting with a system prompt
+gui.py provides a simple window version of the same chat interface.
+Training
+Training data is JSONL records in a dataset/ folder next to the code.
+The loader streams the records, encodes them once into a packed cache,
+and uses length-bucketed batches to reduce padding waste. Training builds
+the tokenizer vocabulary from the dataset, saves periodic checkpoints so
+an interrupted run can resume, and keeps the best checkpoint by
+validation loss.
+pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
-python chat.py        # needs jai_model.pth next to it
-python gui.py         # optional window version
-python evaluate.py    # strict raw-model score
-```
-
-## Train it
-
-```bash
-# Put dataset/ (JSONL files, obtained separately — not in this repo)
-# next to the code, then:
 python train.py --epochs 2
-# Resume after an interruption:
 python train.py --epochs 2 --resume
-```
-
-Training is CPU-feasible but slow: one epoch over the full dataset is
-~87,800 optimizer steps (effective batch 32). At startup the loader
-should report about **2.8 million records** for the full dataset
-(2,803,781 training + 5,618 validation); far fewer means the wrong or
-a subset folder is being used. Back up any existing `jai_model.pth`
-first —
-training overwrites it. Checkpoints (`*.pth`, `*.periodic`) and the
-dataset are git-ignored on purpose.
-
-## Limits and safety
-
-- JAI can be confidently wrong, including on arithmetic phrased unusually,
-  facts, and follow-up questions. Do not use it as the sole authority for
-  medical, legal, financial, or safety decisions.
-- Search answers are only as good as the pages fetched; JAI answers from
-  page content and does not print links.
-- It has a 512-token context and a small vocabulary: long documents and
-  rare words are out of scope.
-- Nothing here phones home except the optional search lookups in
-  `chat.py`, which send only the search query to Wikipedia/DuckDuckGo/
-  wttr.in.
-
-## License
-
-**Proprietary — all rights reserved.** See `LICENSE`. No permission is
+Running
+pip install -r requirements.txt
+python chat.py
+python gui.py
+python evaluate.py
+Diagnostics
+The tools in tools/ inspect a trained checkpoint directly:
+jai_brain_visualizer.py shows attention heatmaps, layer-by-layer token
+guesses, confidence, and embedding neighbours, and
+jai_weak_spot_scan.py runs categorized prompts against the raw model to
+find weak areas.
+Limits and safety
+JAI can be confidently wrong, including on facts and follow-up
+  questions. Do not use it as the sole authority for medical, legal,
+  financial, or safety decisions.
+Search answers are only as good as the pages fetched.
+The context length and vocabulary size in config.py set the limits
+  for document length and rare words.
+The only network activity is the optional search lookups in chat.py,
+  which send the search query to Wikipedia, DuckDuckGo, or wttr.in.
+License
+Proprietary — all rights reserved. See LICENSE. No permission is
 granted to use, copy, modify, distribute, or sell this software, in
 whole or in part, without prior written permission from the copyright
 owner. Viewing this repository does not grant any license to use it.
-
-This repository is public so people can see the project, but it is
-**not open source**: the proprietary license above still applies, and
-public visibility does not grant anyone permission to use the code.
