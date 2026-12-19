@@ -7,7 +7,7 @@
   Public for viewing only. No permission to use, copy, modify, distribute,
   or sell without prior written permission. See <a href="LICENSE">LICENSE</a>.
 </p>
-JAI is experimental language-model technology developed from scratch,
+JAI is a language-model technology developed from scratch,
 featuring a custom transformer architecture. It includes a byte-level
 BPE-style tokenizer, a streaming training pipeline, a chat interface with
 an exact calculator and web search, evaluation tools, and diagnostics for
