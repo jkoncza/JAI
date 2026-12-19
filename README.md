@@ -75,15 +75,12 @@ slow.
 config.py            All hyperparameters and paths (dataset folder, epochs…)
 model.py             The transformer itself
 tokenizer.py         Byte-level tokenizer using vocab.json
-vocab.json           The 8,192-token vocabulary
 dataset.py           Streaming dataset loader, packed cache, length-bucketed batches
 train.py             Training loop (resume, periodic + best checkpoints)
 chat.py              Chat wrapper: calculator, search, confidence fallback
 gui.py               Simple tkinter window over chat.py
 evaluate.py          Strict raw-model test (no calculator/search helpers)
 finetune.py          Short targeted fine-tune from an existing checkpoint
-build_dataset.py     How the training dataset was generated/cleaned
-make_subset.py       Build a smaller stratified subset of the dataset
 requirements.txt     torch, numpy, regex
 LICENSE              Proprietary — all rights reserved
 tools/
