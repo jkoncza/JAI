@@ -1,0 +1,10 @@
+# JAI dependencies
+# Install with:  pip install -r requirements.txt
+# On a CPU-only machine, install torch from the CPU wheel index first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+torch>=2.0
+numpy>=1.24
+regex>=2023.0
+# Search uses plain HTTPS JSON APIs (Wikipedia, DuckDuckGo Instant
+# Answer, wttr.in) and needs no extra package.
