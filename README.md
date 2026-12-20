@@ -139,11 +139,26 @@ find weak areas.
 - JAI can be confidently wrong, including on facts and follow-up
   questions. Do not use it as the sole authority for medical, legal,
   financial, or safety decisions.
-- Search answers are only as good as the pages fetched.
+- Search answers are only as good as the data trained on.
 - The context length and vocabulary size in `config.py` set the limits
   for document length and rare words.
 - The only network activity is the optional search lookups in `chat.py`,
   which send the search query to Wikipedia, DuckDuckGo, or wttr.in.
+
+## How we use JAI
+
+We use JAI as our own language-model technology: training it
+on our own data, chatting with it, testing where it gets things wrong, and
+using the diagnostics tools to see what it is actually doing inside. It is
+a hands-on way to learn how language models work and to keep making ours
+better over time.
+
+If you are into this kind of thing and have ideas for improving JAI —
+better training, smarter architecture tweaks, cleaner code, new features —
+we would love to hear from you. And who knows, if you really click with
+the project, there might be a chance to work with us on it down the road.
+No formal job posting here, just reach out and say hi. For the pretrained
+model weights please contact me requesting them as they are not in this repo.
 
 ## License
 
